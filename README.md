@@ -165,3 +165,45 @@ gcloud run deploy pizza-agent \
 uv sync --frozen
 uv run purchasing_concierge_ui.py
 ```
+
+
+# call burger agent 
+```
+curl -sS -X POST 'https://burger-agent-227719466535.us-central1.run.app' \
+  -H 'Content-Type: application/json' \
+  --data-raw '{
+    "jsonrpc": "2.0",
+    "id": "some-unique-id-12345",
+    "method": "message/send",
+    "params": {
+      "message": {
+        "messageId": "f1a2b3c4-d5e6-7890-1234-56789abcde01",
+        "role": "user",
+        "parts": [
+          { "text": "I want to order one classic cheeseburger, the price is 85000" }
+        ]
+      }
+    }
+  }'
+
+```
+
+# call pizza agent
+```
+curl -sS -X POST 'https://pizza-agent-227719466535.us-central1.run.app' \
+  -H 'Content-Type: application/json' \
+  --data-raw '{
+    "jsonrpc": "2.0",
+    "id": "some-unique-id-12345",
+    "method": "message/send",
+    "params": {
+      "message": {
+        "messageId": "f1a2b3c4-d5e6-7890-1234-56789abcde01",
+        "role": "user",
+        "parts": [
+          { "text": "I want to order one classic pizza, the price is 100" }
+        ]
+      }
+    }
+  }'
+```
