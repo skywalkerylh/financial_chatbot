@@ -5,5 +5,6 @@ gcloud run deploy api-gateway \
     --allow-unauthenticated \
     --min 1 \
     --region us-central1 \
+    --clear-base-image \
     --update-env-vars GOOGLE_CLOUD_LOCATION=us-central1 \
-    --update-env-vars GOOGLE_CLOUD_PROJECT=tma-term-project
+    --update-env-vars GOOGLE_CLOUD_PROJECT=tma-term-project 
