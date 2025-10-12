@@ -32,6 +32,7 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
+# equal to python __main__.py --host 127.0.0.1 --port 8080
 @click.command()
 @click.option("--host", "host", default="0.0.0.0")
 @click.option("--port", "port", default=10000)
@@ -39,6 +40,7 @@ def main(host, port):
     """Entry point for the A2A + CrewAI Burger Seller Agent."""
     try:
         capabilities = AgentCapabilities(streaming=True)
+        # 描述 Agent 能做什麼, 後續填入agentcard
         skill = AgentSkill(
             id="create_pizza_order",
             name="Pizza Order Creation Tool",
@@ -46,11 +48,13 @@ def main(host, port):
             tags=["pizza order creation"],
             examples=["I want to order 2 pepperoni pizzas"],
         )
+        
         agent_host_url = (
             os.getenv("HOST_OVERRIDE")
             if os.getenv("HOST_OVERRIDE")
             else f"http://{host}:{port}/"
         )
+        #  描述 Agent 是誰，提供 Agent 的基本信息和技能
         agent_card = AgentCard(
             name="pizza_seller_agent",
             description="Helps with creating pizza orders",
@@ -59,7 +63,7 @@ def main(host, port):
             defaultInputModes=PizzaSellerAgent.SUPPORTED_CONTENT_TYPES,
             defaultOutputModes=PizzaSellerAgent.SUPPORTED_CONTENT_TYPES,
             capabilities=capabilities,
-            skills=[skill],
+            skills=[skill],# agentskill 
         )
 
         request_handler = DefaultRequestHandler(
