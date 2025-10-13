@@ -5,6 +5,14 @@ import os
 
 app = FastAPI()
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["null"],               # 允許 file:// 產生的 null origin
+    allow_credentials=False,              # 建議關掉；若一定要用 cookie 再改 True
+    allow_methods=["GET","POST","OPTIONS"],
+    allow_headers=["*"],
+)
+
 # load router /api/<method_name>
 app.include_router(api.router, prefix="/api", tags=["Agent API"])
 
