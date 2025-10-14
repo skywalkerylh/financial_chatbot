@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from routers import api
 import uvicorn
 import os 
@@ -7,10 +8,16 @@ app = FastAPI()
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["null"],               # 允許 file:// 產生的 null origin
-    allow_credentials=False,              # 建議關掉；若一定要用 cookie 再改 True
-    allow_methods=["GET","POST","OPTIONS"],
-    allow_headers=["*"],
+    allow_origins=[
+        "https://responce.github.io",  # GitHub Pages 的 origin
+        # "https://www.你的自訂網域",    # 如果有自訂網域，記得加上
+        # "https://你的自訂網域",
+        "null",                          # 仍想支援本機直接開檔案時
+    ],
+    allow_credentials=False,             # 只有「要帶 Cookie」才改 True
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["*", "Authorization"],# 明確允許 Authorization
+    expose_headers=["*"],                # 前端需要讀自訂回應標頭時可保留
 )
 
 # load router /api/<method_name>
