@@ -207,3 +207,22 @@ curl -sS -X POST 'https://pizza-agent-227719466535.us-central1.run.app' \
     }
   }'
 ```
+# call insight agent 
+```
+curl -sS -X POST 'https://insight-agent-227719466535.us-central1.run.app/'   \
+-H 'Content-Type: application/json'   \
+--data-raw '{                                                                                                                                                
+    "jsonrpc": "2.0",
+    "id": "some-unique-id-12345",
+    "method": "message/send",
+    "params": {
+      "message": {
+        "messageId": "f1a2b3c4-d5e6-7890-1234-56789abcde01",
+        "role": "user",
+        "parts": [
+          { "text": "Please provide us some investment advice." }
+        ]
+      }
+    }
+  }' 2>&1 | tee response.json
+```

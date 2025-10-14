@@ -15,6 +15,6 @@ https://us-central1-aiplatform.googleapis.com/v1/${AGENT_ENGINE_RESOURCE_NAME}:s
   "class_method": "stream_query",
   "input": {
     "user_id": "user_123",
-    "message": "List available burger menu please",
+    "message": "give me some financial advice",
   }
 }'
