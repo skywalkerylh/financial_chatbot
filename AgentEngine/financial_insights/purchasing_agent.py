@@ -56,14 +56,16 @@ class PurchasingAgent:
 
     def create_agent(self) -> Agent:
         return Agent(
-            model="gemini-2.5-flash-lite",
+            model="gemini-2.5-flash",
             name="financial_agent",
             instruction=self.root_instruction,
             before_model_callback=self.before_model_callback,
             before_agent_callback=self.before_agent_callback,
             description=(
-                "This agent coordinates user requests, deciding whether to place a burger order or provide investment insights.\
-                 It serves as a mediator that interprets intent and routes tasks between burger ordering and financial advisory agents. "
+                """#zh-TW  
+                 This agent coordinates user requests, deciding whether to place a burger order or provide investment insights.
+                 It serves as a mediator that interprets intent and routes tasks between burger ordering and financial advisory agents.
+                 """
             ),
             # description=(
             #     "This purchasing agent orchestrates the decomposition of the user purchase request into"
@@ -76,7 +78,7 @@ class PurchasingAgent:
 
     def root_instruction(self, context: ReadonlyContext) -> str:
         current_agent = self.check_active_agent(context)
-        return f"""
+        return f""" #zh-TW
           You are an expert coordination agent that can delegate the user requests between burger ordering and investment advisory remote agents.
           
 Execution:

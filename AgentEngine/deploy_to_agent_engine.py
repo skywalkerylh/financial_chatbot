@@ -3,7 +3,8 @@ from vertexai.preview import reasoning_engines
 from vertexai import agent_engines
 from dotenv import load_dotenv
 import os
-from purchasing_concierge.agent import root_agent
+#from purchasing_concierge.agent import root_agent
+from financial_insights.agent import root_agent
 
 load_dotenv()
 
