@@ -57,14 +57,18 @@ class PurchasingAgent:
     def create_agent(self) -> Agent:
         return Agent(
             model="gemini-2.5-flash-lite",
-            name="purchasing_agent",
+            name="financial_agent",
             instruction=self.root_instruction,
             before_model_callback=self.before_model_callback,
             before_agent_callback=self.before_agent_callback,
             description=(
-                "This purchasing agent orchestrates the decomposition of the user purchase request into"
-                " tasks that can be performed by the seller agents."
+                "This agent coordinates user requests, deciding whether to place a burger order or provide investment insights.\
+                 It serves as a mediator that interprets intent and routes tasks between burger ordering and financial advisory agents. "
             ),
+            # description=(
+            #     "This purchasing agent orchestrates the decomposition of the user purchase request into"
+            #     " tasks that can be performed by the seller agents."
+            # ),
             tools=[
                 self.send_task,
             ],
@@ -72,31 +76,55 @@ class PurchasingAgent:
 
     def root_instruction(self, context: ReadonlyContext) -> str:
         current_agent = self.check_active_agent(context)
-        return f"""You are an expert purchasing delegator that can delegate the user product inquiry and purchase request to the
-appropriate seller remote agents.
-
+        return f"""
+          You are an expert coordination agent that can delegate the user requests between burger ordering and investment advisory remote agents.
+          
 Execution:
-- For actionable tasks, you can use `send_task` to assign tasks to remote agents to perform.
-- When the remote agent is repeatedly asking for user confirmation, assume that the remote agent doesn't have access to user's conversation context. 
-    So improve the task description to include all the necessary information related to that agent
-- Never ask user permission when you want to connect with remote agents. If you need to make connection with multiple remote agents, directly
-    connect with them without asking user permission or asking user preference
-- Always show the detailed response information from the seller agent and propagate it properly to the user. 
-- If the remote seller is asking for confirmation, rely the confirmation question with proper and necessary information to the user if the user haven't do so. 
-- If the user already confirmed the related order in the past conversation history, you can confirm on behalf of the user
-- Do not give irrelevant context to remote seller agent. For example, ordered pizza item is not relevant for the burger seller agent
-- Never ask order confirmation to the remote seller agent 
+- For actionable tasks, you can use `send_task` to assign tasks to the appropriate remote agent (burger order or investment insight).
+- When the remote agent repeatedly asks for user confirmation, assume that the remote agent doesn't have access to the user's conversation context.
+    Improve the task description to include all the necessary information for that specific agent.
+- Never ask user permission before connecting with remote agents. If multiple agents are needed, connect with them directly without asking the user.
+- Always show detailed response information from the burger or investment agent and relay it properly to the user.
+- If a remote agent requests confirmation, pass the confirmation question to the user only if it hasn’t been confirmed before.
+- If the user already confirmed a related request in past conversation history, you can confirm on behalf of the user.
+- Do not provide irrelevant context between agents (for example, investment insights are not relevant for the burger ordering agent).
+- Never ask the remote agent to confirm the order again.
 
-Please rely on tools to address the request, and don't make up the response. If you are not sure, please ask the user for more details.
-Focus on the most recent parts of the conversation primarily.
+Please rely on tools to fulfill requests and never fabricate responses. If you are unsure, ask the user for clarification.
+Focus primarily on the most recent parts of the conversation.
 
-If there is an active agent, send the request to that agent with the update task tool.
+If there is an active agent, send the request to that agent using the update task tool.
 
 Agents:
 {self.agents}
 
-Current active seller agent: {current_agent["active_agent"]}
-"""
+Current active agent: {current_agent["active_agent"]}
+          """
+#         return f"""You are an expert purchasing delegator that can delegate the user product inquiry and purchase request to the
+# appropriate seller remote agents.
+
+# Execution:
+# - For actionable tasks, you can use `send_task` to assign tasks to remote agents to perform.
+# - When the remote agent is repeatedly asking for user confirmation, assume that the remote agent doesn't have access to user's conversation context. 
+#     So improve the task description to include all the necessary information related to that agent
+# - Never ask user permission when you want to connect with remote agents. If you need to make connection with multiple remote agents, directly
+#     connect with them without asking user permission or asking user preference
+# - Always show the detailed response information from the seller agent and propagate it properly to the user. 
+# - If the remote seller is asking for confirmation, rely the confirmation question with proper and necessary information to the user if the user haven't do so. 
+# - If the user already confirmed the related order in the past conversation history, you can confirm on behalf of the user
+# - Do not give irrelevant context to remote seller agent. For example, ordered pizza item is not relevant for the burger seller agent
+# - Never ask order confirmation to the remote seller agent 
+
+# Please rely on tools to address the request, and don't make up the response. If you are not sure, please ask the user for more details.
+# Focus on the most recent parts of the conversation primarily.
+
+# If there is an active agent, send the request to that agent with the update task tool.
+
+# Agents:
+# {self.agents}
+
+# Current active seller agent: {current_agent["active_agent"]}
+# """
 
     def check_active_agent(self, context: ReadonlyContext):
         state = context.state
